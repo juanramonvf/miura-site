@@ -58,9 +58,9 @@ class SiteContractTests(unittest.TestCase):
 
     def test_pages_workflow_pins_verified_actions_and_refreshes_feed(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
-        self.assertIn("actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa", workflow)
-        self.assertIn("actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e", workflow)
-        self.assertIn("schedule:", workflow)
+        self.assertIn("actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b", workflow)
+        self.assertIn("actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128", workflow)
+        self.assertIn("*/15 * * * *", workflow)
 
 
 if __name__ == "__main__":
