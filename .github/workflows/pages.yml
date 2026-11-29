@@ -52,7 +52,7 @@ jobs:
 
   deploy:
     needs: build
-    if: needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: always() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

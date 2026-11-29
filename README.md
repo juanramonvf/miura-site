@@ -34,6 +34,10 @@ La workflow `.github/workflows/pages.yml` valida cada pull request y despliega �
 
 Las pruebas Python verifican contenido, rutas locales, HTTPS/hosts permitidos, aliases, CNAME, producto único y pins de Actions. `npm audit` bloquea vulnerabilidades altas; Playwright Chromium comprueba navegación, descarga/hash y ausencia de desbordamiento horizontal en escritorio y móvil.
 
+### Publicación autónoma
+
+Para publicar desde una sesión GitHub gestionada, trabaja en su worktree vinculado y comprueba primero base, diff e instrucciones del repositorio. Verifica `openclaw_direct__github_publish` con la clave explícita de esa sesión y confirma que la custody está vinculada y el destino es `juanramonvf/miura-site`; prepara el cambio y las verificaciones antes de publicar el PR únicamente con el publisher gestionado. No uses `gh`, llamadas directas a GitHub ni credenciales o secretos en el repositorio. Si la publicación queda pendiente o su resultado es incierto, conserva el `requestId` y reconcilia con el publisher antes de cualquier reintento. Sigue checks y protecciones; tras integrar, comprueba el run de Pages y el contenido público (`/panel/`, feed y manifiesto) antes de actualizar el checkpoint del ciclo.
+
 ## Añadir una aplicación real
 
 Añade una entrada en `src/apps.json` solo cuando exista el producto y su repositorio oficial. Incluye rutas y documentación verificables; no registres productos planificados o ficticios.
