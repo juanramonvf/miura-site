@@ -231,6 +231,7 @@ def main():
         shutil.rmtree(output)
     output.mkdir(parents=True)
     manifest = load_manifest()
+    (output / "panel-stable.json").write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
     apps = read_apps()
     write_page(output, "/", "Miura · Software autoalojado", home(apps))
     write_page(output, "/panel/", "Miura Panel · Supervisión de servidores", panel(manifest))
