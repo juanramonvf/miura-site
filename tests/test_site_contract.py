@@ -60,7 +60,9 @@ class SiteContractTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
         self.assertIn("actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b", workflow)
         self.assertIn("actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128", workflow)
-        self.assertIn("*/15 * * * *", workflow)
+        self.assertIn("7,22,37,52 * * * *", workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
+        self.assertIn("github.event_name != 'workflow_dispatch'", workflow)
 
 
 if __name__ == "__main__":
