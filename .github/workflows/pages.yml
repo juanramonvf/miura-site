@@ -5,7 +5,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/15 * * * *'
+    # Avoid GitHub's high-load top-of-hour scheduling window; schedule events can still be delayed or dropped.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   feed-gate:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,7 +31,10 @@ jobs:
 
   build:
     needs: feed-gate
-    if: always() && (github.event_name != 'schedule' || (needs.feed-gate.result == 'success' && needs.feed-gate.outputs.changed == 'true'))
+    if: >-
+      always() &&
+      (github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' ||
+       (needs.feed-gate.result == 'success' && needs.feed-gate.outputs.changed == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
