@@ -13,7 +13,9 @@ test('portada conserva navegación, un producto real y layout desktop', async ({
 
 test('página Panel muestra la descarga oficial del manifest y capturas cargadas', async ({ page }, testInfo) => {
   await page.goto('/panel/');
-  const download = page.getByRole('link', { name: /Descargar versión estable/ }).first();
+  await expect(page.getByRole('link', { name: 'Instalar Miura Panel' })).toHaveAttribute('href', '#instalacion');
+  await page.getByText('Descarga manual').click();
+  const download = page.getByRole('link', { name: /Descargar instalador v/ });
   await expect(download).toHaveAttribute('href', /^https:\/\/github\.com\/juanramonvf\/miura-panel\/releases\/download\/v\d+\.\d+\.\d+\//);
   await expect(page.locator('.hash')).toHaveText(/^[a-f0-9]{64}$/);
   const screenshots = page.locator('figure img');
@@ -23,6 +25,20 @@ test('página Panel muestra la descarga oficial del manifest y capturas cargadas
     expect(await image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
   }
   await page.screenshot({ path: testInfo.outputPath('panel-desktop.png'), fullPage: true });
+});
+
+test('el comando único se genera desde el manifiesto y se puede copiar', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/panel/');
+  const command = page.locator('#install-command');
+  await expect(command).toContainText('updates/stable.json');
+  await expect(command).toContainText('sha256sum --check');
+  await expect(command).toContainText('sudo bash');
+  await expect(command).toContainText('--normal');
+  await expect(page.getByText('Descarga manual')).toBeVisible();
+  await page.getByRole('button', { name: 'Copiar comando' }).click();
+  await expect(page.locator('#copy-status')).toHaveText('Comando copiado.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await command.innerText());
 });
 
 test('layout móvil no desborda y la navegación sigue accesible', async ({ page }, testInfo) => {

@@ -86,6 +86,7 @@ def page(title, body):
     .feature-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;padding:0;list-style:none}}.feature-list li{{padding:13px 15px;background:#17191d;border-left:2px solid #75633b;color:#d8d6d0}}
     figure{{margin:20px 0;background:#15171b;border:1px solid var(--line);border-radius:10px;padding:10px}}figure img{{display:block;width:100%;height:auto;border-radius:6px}}figcaption{{padding:10px 6px 2px;color:var(--muted);font-size:.9rem}}
     .hash{{display:block;overflow-wrap:anywhere;border:1px solid #33343a;border-radius:7px;padding:12px;background:#101114;color:#e6d49c;font: .86rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}}
+    .command-box{{margin:1rem 0;padding:16px;border:1px solid #49422f;border-radius:9px;background:#111216}}.command-box pre{{overflow:auto;max-height:20rem;margin:0;color:#e9dfc2;font:.82rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}}.command-actions{{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}}.copy-button{{min-height:44px;padding:10px 16px;border:1px solid #b29450;border-radius:7px;background:#b29450;color:#15130d;font:inherit;font-weight:700;cursor:pointer}}.copy-button:hover{{background:#d7b96f}}.copy-button:focus-visible{{outline:3px solid var(--gold-light);outline-offset:3px}}#copy-status{{color:#aab2bf;font-size:.9rem}}
     details{{margin:.8rem 0;padding:14px 17px;border:1px solid var(--line);border-radius:8px;background:#15171b}}summary{{cursor:pointer;color:#e4d6aa;font-weight:650}}code{{overflow-wrap:anywhere;color:var(--gold-light)}}footer{{border-top:1px solid #292b30;color:#92959d;font-size:.9rem}}
     @media(max-width:650px){{header{{align-items:flex-start;flex-direction:column;gap:.8rem}}nav{{gap:.6rem 1rem}}main{{padding:22px 18px 64px}}.hero{{padding:38px 0 52px}}.card{{padding:19px}}footer{{align-items:flex-start;flex-direction:column}}}}
     @media(prefers-reduced-motion:reduce){{*{{scroll-behavior:auto!important;animation:none!important;transition:none!important}}}}
@@ -116,22 +117,71 @@ def home(apps):
       </main><footer><span>© Miura</span><a href="https://github.com/juanramonvf">GitHub oficial</a></footer>'''
 
 
+def install_command():
+    return """set -eu
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+manifest="$work_dir/stable.json"
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 \
+  'https://juanramonvf.github.io/miura-panel/updates/stable.json' -o "$manifest"
+read -r version installer expected_sha <<EOF
+$(python3 -c 'import json,re,sys; m=json.load(open(sys.argv[1], encoding="utf-8")); v=m.get("version", ""); u=m.get("installer", ""); h=m.get("sha256", ""); assert re.fullmatch(r"\\d+\\.\\d+\\.\\d+", v) and u == f"https://github.com/juanramonvf/miura-panel/releases/download/v{v}/install-spanish-empire-panel-v{v}.sh" and re.fullmatch(r"[a-fA-F0-9]{64}", h), "manifiesto estable inválido"; print(v, u, h.lower())' "$manifest")
+EOF
+curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$installer" -o "$work_dir/miura-panel-installer.sh"
+printf '%s  %s\\n' "$expected_sha" "$work_dir/miura-panel-installer.sh" | sha256sum --check --strict
+sudo bash "$work_dir/miura-panel-installer.sh" --normal"""
+
+
 def panel(manifest):
     version, installer, digest = (esc(manifest[key]) for key in ("version", "installer", "sha256"))
+    command = esc(install_command())
     return f'''{header("/panel/")}<main id="contenido">
       <section class="hero"><span class="eyebrow">Miura / Aplicaciones</span><h1>Miura Panel</h1>
         <p>Un panel web autoalojado para consultar el estado de servidores Debian, Ubuntu y derivados compatibles. Reúne métricas del sistema, avisos, APT, Docker y funciones administrativas protegidas.</p>
-        <a class="button primary" href="{installer}" rel="noopener">Descargar versión estable · v{version}</a>
+        <a class="button primary" href="#instalacion">Instalar Miura Panel</a>
         <a class="button" href="https://github.com/juanramonvf/miura-panel">Código y soporte en GitHub</a>
       </section>
       <section class="section"><span class="eyebrow">Qué incluye</span><h2>Visibilidad con límites explícitos</h2>
         <ul class="feature-list"><li>CPU, memoria, temperatura, red y discos</li><li>Avisos de APT, servicios y Docker</li><li>Vista HTTP de solo lectura</li><li>Administración por HTTPS autenticado</li><li>Gestión de varios paneles</li><li>Conexiones SSH con huellas verificadas</li><li>Acciones Docker compatibles y acotadas</li><li>Copias de seguridad y rollback del panel</li></ul>
       </section>
-      <section class="section"><span class="eyebrow">Instalación</span><h2>Instala la versión estable</h2>
-        <p>Descarga el instalador desde el release oficial y verifica el SHA-256 antes de ejecutarlo. Requiere un sistema compatible con Debian/Ubuntu, systemd y privilegios sudo; Docker y VPN son opcionales.</p>
-        <a class="button" href="{installer}" rel="noopener">Descargar instalador v{version}</a>
-        <p>SHA-256 del instalador:</p><code class="hash">{digest}</code>
+      <section class="section" id="instalacion"><span class="eyebrow">Instalación</span><h2>Instala la versión estable</h2>
+        <p>En el terminal del servidor, ejecuta este único comando. Consulta el manifiesto estable al iniciarse, descarga el instalador oficial, verifica automáticamente su SHA-256 y solo entonces lo ejecuta con sudo en modo normal. Requiere Debian/Ubuntu compatible, systemd, curl, Python 3, sha256sum y sudo.</p>
+        <div class="command-box"><pre><code id="install-command">{command}</code></pre>
+          <div class="command-actions"><button class="copy-button" id="copy-install-command" type="button">Copiar comando</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+        </div>
+        <details><summary>Descarga manual · v{version}</summary>
+          <p>Si prefieres instalarlo manualmente, descarga el instalador del release oficial y comprueba su hash antes de ejecutarlo:</p>
+          <a class="button" href="{installer}" rel="noopener">Descargar instalador v{version}</a>
+          <p>SHA-256 del instalador:</p><code class="hash">{digest}</code>
+        </details>
         <p><a href="/help/">Guía completa de instalación y ayuda</a> · <a href="https://github.com/juanramonvf/miura-panel/releases">Historial de versiones</a></p>
+        <script>
+          (() => {{
+            const command = document.getElementById('install-command').textContent;
+            const button = document.getElementById('copy-install-command');
+            const status = document.getElementById('copy-status');
+            button.addEventListener('click', async () => {{
+              try {{
+                await navigator.clipboard.writeText(command);
+              }} catch (error) {{
+                const field = document.createElement('textarea');
+                field.value = command;
+                field.setAttribute('readonly', '');
+                field.style.position = 'fixed';
+                field.style.opacity = '0';
+                document.body.appendChild(field);
+                field.select();
+                const copied = document.execCommand('copy');
+                field.remove();
+                if (!copied) {{
+                  status.textContent = 'No se pudo copiar. Selecciona y copia el comando manualmente.';
+                  return;
+                }}
+              }}
+              status.textContent = 'Comando copiado.';
+            }});
+          }})();
+        </script>
       </section>
       <section class="section"><span class="eyebrow">Interfaz</span><h2>Una vista del panel</h2>
         <p>Capturas del programa real ejecutado en modo de demostración. Las métricas y nombres son datos sintéticos incluidos por Miura Panel; no representan un servidor real.</p>
