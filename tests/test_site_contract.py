@@ -44,6 +44,17 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("SHA-256", self.panel)
         self.assertNotIn("203.0.113.", self.panel)
 
+    def test_one_command_installs_from_live_manifest_and_manual_download_is_secondary(self):
+        self.assertIn('id="install-command"', self.panel)
+        self.assertIn('id="copy-install-command"', self.panel)
+        self.assertIn("Copiar comando", self.panel)
+        self.assertIn("updates/stable.json", self.panel)
+        self.assertIn("sha256sum --check", self.panel)
+        self.assertIn("sudo bash", self.panel)
+        self.assertIn("--normal", self.panel)
+        self.assertIn("Descarga manual", self.panel)
+        self.assertIn("<details", self.panel)
+
     def test_legacy_text_manual_is_migrated_and_uses_the_stable_feed_data(self):
         manual = (DIST / "README.txt").read_text(encoding="utf-8")
         self.assertTrue(manual.startswith("MIURA PANEL — AYUDA OFICIAL"))
