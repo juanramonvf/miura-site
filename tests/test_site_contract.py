@@ -31,6 +31,18 @@ class SiteContractTests(unittest.TestCase):
         for term in ("instalador", "solo lectura", "SHA-256", "copias de seguridad"):
             self.assertIn(term.lower(), self.help.lower())
 
+    def test_v1047_help_explains_network_access_login_and_safe_purge(self):
+        for term in ("WireGuard", "ZeroTier", "Tailscale", "inicia sesión", "/configuracion", "--purge-data"):
+            self.assertIn(term.lower(), self.help.lower())
+
+    def test_install_snippet_isolated_shell_flags_in_subshell(self):
+        command = re.search(
+            r'<code id="install-command">(.*?)</code>', self.panel, re.DOTALL
+        ).group(1)
+        self.assertTrue(command.lstrip().startswith("("))
+        self.assertTrue(command.rstrip().endswith(")"))
+        self.assertIn("set -eu", command)
+
     def test_product_screenshots_are_real_assets_linked_from_panel_page(self):
         for name in ("panel-desktop.png", "panel-tablet.png"):
             image = ROOT / "assets/screenshots" / name
@@ -60,6 +72,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertTrue(manual.startswith("MIURA PANEL — AYUDA OFICIAL"))
         self.assertIn("https://miura.srtgateway.ovh/help/", manual)
         self.assertIn("https://github.com/juanramonvf/miura-panel/releases/download/", manual)
+        self.assertIn("inicia sesión", manual)
+        self.assertIn("--purge-data", manual)
         self.assertNotIn("sep.mundopeke.es", manual)
 
     def test_only_existing_products_are_listed(self):
