@@ -70,6 +70,14 @@ printf '%s\\n' "$*" > "$SUDO_CAPTURE"
         self.assertTrue(captured.startswith("bash "))
         self.assertTrue(captured.endswith("/miura-panel-installer.sh --normal"))
 
+    def test_both_downloads_restrict_redirects_to_https(self):
+        command = install_command()
+        self.assertEqual(command.count("--proto-redir '=https'"), 2)
+        self.assertIn(
+            "--location --proto '=https' --proto-redir '=https' --tlsv1.2 \"$installer\"",
+            command,
+        )
+
     def test_hash_mismatch_stops_before_sudo(self):
         result, captured = self.run_command("0" * 64)
         self.assertNotEqual(result.returncode, 0)
