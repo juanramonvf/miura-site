@@ -128,7 +128,7 @@ curl --fail --silent --show-error --location --proto '=https' --proto-redir '=ht
 read -r version installer expected_sha <<EOF
 $(python3 -c 'import json,re,sys; m=json.load(open(sys.argv[1], encoding="utf-8")); v=m.get("version", ""); u=m.get("installer", ""); h=m.get("sha256", ""); assert re.fullmatch(r"\\d+\\.\\d+\\.\\d+", v) and u == f"https://github.com/juanramonvf/miura-panel/releases/download/v{v}/install-spanish-empire-panel-v{v}.sh" and re.fullmatch(r"[a-fA-F0-9]{64}", h), "manifiesto estable inválido"; print(v, u, h.lower())' "$manifest")
 EOF
-curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$installer" -o "$work_dir/miura-panel-installer.sh"
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 "$installer" -o "$work_dir/miura-panel-installer.sh"
 printf '%s  %s\\n' "$expected_sha" "$work_dir/miura-panel-installer.sh" | sha256sum --check --strict
 sudo bash "$work_dir/miura-panel-installer.sh" --normal
 )"""
